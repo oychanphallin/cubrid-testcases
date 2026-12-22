@@ -33,6 +33,12 @@
 ===================================================
 0
 ===================================================
+0
+===================================================
+    
+Case 1: LIKE on a session variable, members without a cast - one range per member     
+
+===================================================
 count(*)    
 924     
 
@@ -64,6 +70,10 @@ sscan
 Query stmt:
 select count(*) from ((select kc_v?.mber_nm, kc_v?.esntl_id, kc_v?.mber_id, ( cast('GNR' as varchar(?))) from kc_g kc_v? where kc_v?.mber_nm like  cast(@p as varchar) and (kc_v?.mber_nm>= like_match_lower_bound( cast(@p as varchar)) and kc_v?.mber_nm< like_match_upper_bound( cast(@p as varchar))) union all select kc_v?.cmpny_nm, kc_v?.esntl_id, kc_v?.entrprs_mber_id, ( cast('ENT' as varchar(?))) from kc_e kc_v? where kc_v?.cmpny_nm like  cast(@p as varchar) and (kc_v?.cmpny_nm>= like_match_lower_bound( cast(@p as varchar)) and kc_v?.cmpny_nm< like_match_upper_bound( cast(@p as varchar)))) union all select kc_v?.user_nm, kc_v?.esntl_id, kc_v?.emplyr_id, ( cast('USR' as varchar(?))) from kc_u kc_v? where kc_v?.user_nm like  cast(@p as varchar) and (kc_v?.user_nm>= like_match_lower_bound( cast(@p as varchar)) and kc_v?.user_nm< like_match_upper_bound( cast(@p as varchar)))) kc_v? (user_nm, esntl_id, user_id, user_se)
 ===================================================
+    
+Case 2: LIKE on a pattern concatenated around a session variable - one range per member     
+
+===================================================
 count(*)    
 924     
 
@@ -94,6 +104,10 @@ sscan
     cost:  ? card ?
 Query stmt:
 select count(*) from ((select kc_v?.mber_nm, kc_v?.esntl_id, kc_v?.mber_id, ( cast('GNR' as varchar(?))) from kc_g kc_v? where kc_v?.mber_nm like  cast('%' as varchar)|| cast(@w as varchar)|| cast('%' as varchar) and (kc_v?.mber_nm>= like_match_lower_bound( cast('%' as varchar)|| cast(@w as varchar)|| cast('%' as varchar)) and kc_v?.mber_nm< like_match_upper_bound( cast('%' as varchar)|| cast(@w as varchar)|| cast('%' as varchar))) union all select kc_v?.cmpny_nm, kc_v?.esntl_id, kc_v?.entrprs_mber_id, ( cast('ENT' as varchar(?))) from kc_e kc_v? where kc_v?.cmpny_nm like  cast('%' as varchar)|| cast(@w as varchar)|| cast('%' as varchar) and (kc_v?.cmpny_nm>= like_match_lower_bound( cast('%' as varchar)|| cast(@w as varchar)|| cast('%' as varchar)) and kc_v?.cmpny_nm< like_match_upper_bound( cast('%' as varchar)|| cast(@w as varchar)|| cast('%' as varchar)))) union all select kc_v?.user_nm, kc_v?.esntl_id, kc_v?.emplyr_id, ( cast('USR' as varchar(?))) from kc_u kc_v? where kc_v?.user_nm like  cast('%' as varchar)|| cast(@w as varchar)|| cast('%' as varchar) and (kc_v?.user_nm>= like_match_lower_bound( cast('%' as varchar)|| cast(@w as varchar)|| cast('%' as varchar)) and kc_v?.user_nm< like_match_upper_bound( cast('%' as varchar)|| cast(@w as varchar)|| cast('%' as varchar)))) kc_v? (user_nm, esntl_id, user_id, user_se)
+===================================================
+    
+Case 3: prefix pattern, index on two members - one range per member, the indexed members scan their index     
+
 ===================================================
 0
 ===================================================
@@ -138,6 +152,10 @@ select count(*) from ((select kc_v?.mber_nm, kc_v?.esntl_id, kc_v?.mber_id, ( ca
 ===================================================
 0
 ===================================================
+    
+Case 4: the first member casts the column - one range per member     
+
+===================================================
 count(*)    
 924     
 
@@ -169,8 +187,36 @@ sscan
 Query stmt:
 select count(*) from ((select ( cast( cast(kc_v.mber_nm as varchar(?)) as varchar(?))), kc_v.esntl_id, kc_v.mber_id, ( cast('GNR' as varchar(?))) from kc_g? kc_v where ( cast( cast(kc_v.mber_nm as varchar(?)) as varchar(?))) like  cast(@p as varchar) and (( cast( cast(kc_v.mber_nm as varchar(?)) as varchar(?)))>= like_match_lower_bound( cast(@p as varchar)) and ( cast( cast(kc_v.mber_nm as varchar(?)) as varchar(?)))< like_match_upper_bound( cast(@p as varchar))) union all select kc_v.cmpny_nm, kc_v.esntl_id, kc_v.entrprs_mber_id, ( cast('ENT' as varchar(?))) from kc_e kc_v where kc_v.cmpny_nm like  cast(@p as varchar) and (kc_v.cmpny_nm>= like_match_lower_bound( cast(@p as varchar)) and kc_v.cmpny_nm< like_match_upper_bound( cast(@p as varchar)))) union all select kc_v.user_nm, kc_v.esntl_id, kc_v.emplyr_id, ( cast('USR' as varchar(?))) from kc_u kc_v where kc_v.user_nm like  cast(@p as varchar) and (kc_v.user_nm>= like_match_lower_bound( cast(@p as varchar)) and kc_v.user_nm< like_match_upper_bound( cast(@p as varchar)))) kc_v (user_nm, esntl_id, user_id, user_se)
 ===================================================
-cnt_any    cnt_prefix    
-924     924     
+    
+Case 5: LIKE on a host variable through PREPARE and EXECUTE USING - one range per member     
+
+===================================================
+0
+===================================================
+count(*)    
+924     
+
+===================================================
+0
+===================================================
+    
+Case 6: two LIKEs on the same column on host variables - one range per LIKE in each member     
+
+===================================================
+0
+===================================================
+count(*)    
+84     
+
+===================================================
+0
+===================================================
+    
+Case 7: each view counts the same rows as its member tables; result = view and table counts are equal in each pair     
+
+===================================================
+view_any    table_any    view_prefix    table_prefix    view_two    table_two    cast_view_any    cast_table_any    
+924     924     924     924     84     84     924     924     
 
 ===================================================
 0
